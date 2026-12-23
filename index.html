@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShikshaSetu — Student Support, in 3D</title>
+<meta name="description" content="Interactive 3D student-support platform: select a student, see dropout risk, apply support, watch their future change." />
+<link rel="stylesheet" href="styles.css" />
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%230b1220'/%3E%3Ccircle cx='50' cy='42' r='20' fill='%23fbbf24'/%3E%3Cpath d='M18 84 Q50 52 82 84' stroke='%2322d3ee' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top"><span class="logo-mark">S</span> Shiksha<em>Setu</em></a>
+  <nav><a href="#studio">Studio</a><a href="#insights">Insights</a><a href="#queue">Queue</a><a href="#trust">Trust</a></nav>
+  <span class="pill"><i></i> Live models</span>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">STUDENT DROPOUT EARLY WARNING</p>
+      <h1>See the student.<br />Save the <span>semester.</span></h1>
+      <p class="sub">Select a student. Their 3D face, risk and future respond in real time — then apply support and watch everything change.</p>
+      <div class="student-picker" id="studentPicker" role="tablist" aria-label="Select student"></div>
+      <div class="hero-stats">
+        <div><strong>4,424</strong><small>students analysed</small></div>
+        <div><strong>71%</strong><small>dropouts caught early</small></div>
+        <div><strong>890</strong><small>flagged for support</small></div>
+      </div>
+    </div>
+    <div class="stage-card">
+      <div class="stage-top"><span id="stageName">Aarav</span><span class="stage-hint">Drag to rotate · face follows you</span></div>
+      <canvas id="student3d" aria-label="Interactive 3D student whose face changes with selection and risk"></canvas>
+      <div class="mood-chip" id="moodChip">😟 Needs support now</div>
+    </div>
+  </section>
+
+  <section class="studio" id="studio">
+    <div class="section-title"><p class="kicker">SUPPORT STUDIO</p><h2>Three steps. One rescued future.</h2></div>
+    <div class="deck">
+      <article class="card">
+        <div class="card-head"><span class="step">1</span><h3>Student signals</h3></div>
+        <div id="sliders"></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="feesToggle"> Fees up to date</label>
+          <label><input type="checkbox" id="scholarToggle"> Scholarship</label>
+          <label><input type="checkbox" id="debtorToggle"> Has debt</label>
+        </div>
+      </article>
+
+      <article class="card prediction">
+        <div class="card-head"><span class="step">2</span><h3>Prediction</h3></div>
+        <div class="risk-wrap">
+          <div class="risk-ring" id="riskRing"><div><strong id="riskPct">–</strong><small>dropout risk</small></div></div>
+          <div>
+            <h4 id="verdictTitle">Analysing…</h4>
+            <p id="verdictText"></p>
+            <div class="chips"><span id="personaChip">Persona</span><span id="gradeChip">Grade</span></div>
+          </div>
+        </div>
+        <div class="bars">
+          <div><span>Dropout</span><div class="bar"><i id="barDropout" class="r"></i></div><b id="pctDropout"></b></div>
+          <div><span>Enrolled</span><div class="bar"><i id="barEnrolled" class="a"></i></div><b id="pctEnrolled"></b></div>
+          <div><span>Graduate</span><div class="bar"><i id="barGraduate" class="g"></i></div><b id="pctGraduate"></b></div>
+        </div>
+        <h5>Main signals</h5>
+        <div id="drivers" class="drivers"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="step">3</span><h3>Apply support</h3></div>
+        <div class="actions">
+          <button class="action primary" data-action="mentor" type="button">📞 Mentor call + study plan</button>
+          <button class="action" data-action="fees" type="button">💸 Fee instalment support</button>
+          <button class="action" data-action="scholarship" type="button">🎓 Scholarship guidance</button>
+          <button class="action ghost" data-action="reset" type="button">Reset student</button>
+        </div>
+        <div class="log" id="rescueLog"><p>No support applied yet.</p></div>
+        <p class="note">Human review required. This tool supports students — it never labels or penalises them.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="insights" id="insights">
+    <div class="section-title"><p class="kicker">INSIGHTS</p><h2>Patterns the data revealed</h2></div>
+    <div class="persona-grid">
+      <article class="persona"><span>🌱</span><h3>Steady Climbers</h3><strong>57% graduate</strong><p>Consistent approvals, fees current. Light-touch mentoring keeps them climbing.</p></article>
+      <article class="persona"><span>🔥</span><h3>Overloaded Achievers</h3><strong>63% graduate</strong><p>Heavy subject load, still succeeding. Watch burnout, not ability.</p></article>
+      <article class="persona alert"><span>🚨</span><h3>Silent Disengaged</h3><strong>80% drop out</strong><p>Almost nothing approved, fees behind. They don't complain — they disappear.</p></article>
+    </div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <section class="queue-section" id="queue">
+    <div class="section-title"><p class="kicker">MENTOR QUEUE</p><h2>Who needs a human first?</h2></div>
+    <div class="card queue-card">
+      <div id="queueList"></div>
+      <button class="action primary export" id="exportBtn" type="button">Export queue CSV</button>
+    </div>
+  </section>
+
+  <section class="trust" id="trust">
+    <div class="section-title"><p class="kicker">TRUST & ETHICS</p><h2>Support, not surveillance.</h2></div>
+    <div class="trust-grid">
+      <article><h3>No sensitive inputs</h3><p>Gender, nationality and family occupation are excluded from the models.</p></article>
+      <article><h3>No leakage</h3><p>Only enrolment and first-semester signals — early enough to act.</p></article>
+      <article><h3>Human decides</h3><p>A score starts a conversation. A mentor decides the support.</p></article>
+      <article><h3>Private by design</h3><p>Public anonymised dataset, masked IDs, honest limitations.</p></article>
+    </div>
+    <div class="closing"><h2>Every dropout was once<br />a student nobody called.</h2><a class="cta" href="#studio">Open Support Studio ↑</a></div>
+  </section>
+</main>
+<footer>ShikshaSetu · UCI student dataset (4,424 students) · Interactive 3D with Three.js + Spline-style scene design · Support tool, not a label.</footer>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<script src="assets/models.js"></script>
+<script src="app.js"></script>
+<script type="module" src="scene3d.js"></script>
+</body>
+</html>
