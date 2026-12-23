@@ -119,7 +119,7 @@ if(renderer){
   tail.position.set(1.9,-1.4,-1.15);tail.rotation.z=.28;hairPony.add(tail);
   const band=new THREE.Mesh(new THREE.TorusGeometry(.5,.16,10,24),mat(0xf59e0b,.4,.3,0xf59e0b,.35));
   band.position.set(1.72,.35,-1.25);band.rotation.y=.7;hairPony.add(band);
-  // Glasses for Meera
+  // Glasses
   const glasses=new THREE.Group();
   [-.78,.78].forEach(x=>{
     const lens=new THREE.Mesh(new THREE.TorusGeometry(.56,.07,10,36),mat(0x111827,.35,.5));
@@ -161,8 +161,8 @@ if(renderer){
 
   let lastStudent='';
   function applyStudent(){
-    const s=window.__student;if(!s||s.name===lastStudent)return;
-    lastStudent=s.name;
+    const s=window.__student;if(!s||(s.seed||s.name)===lastStudent)return;
+    lastStudent=s.seed||s.name;
     skinMat.color.setHex(s.face.skin);
     hairMat.color.setHex(s.face.hair);
     shirtMat.color.setHex(s.face.shirt);

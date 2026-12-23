@@ -128,10 +128,10 @@ steps=[("01  SPOT","Classifier flags dropout risk from semester-1 signals only."
 for i,(t,b) in enumerate(steps):
     card(s,0.65+i*3.12,2.55,2.88,3.15,t,b,[RED,AMBER,ORANGE,GREEN][i],22,17)
 text(s,0.65,6.05,12.0,0.6,"Prediction is a feature. Rescue is the product.",23,True,WHITE,PP_ALIGN.CENTER)
-notes(s,"Demo moment: Aarav 98% risk, interventions pull it down live.")
+notes(s,"Demo moment: fill info, reveal avatar, emotion shows, support pulls risk down live.")
 
 # 4 Radar
-s=new_slide("LIVE DEMO","Aarav: 98% risk → rescue","Zero approved, fees behind, living away. Then support arrives.")
+s=new_slide("LIVE DEMO","Your info → your avatar → rescue","Random custom 3D avatar shows happy, strain or sad. Then support arrives.")
 picture(s,"rescue.png",0.65,2.25,8.35,4.39)
 bullets(s,9.35,2.45,3.35,4.2,["▸ Real models in browser","▸ What-if sliders","▸ Intervention buttons","▸ Risk + grade + persona update together"],17)
 notes(s,"Click Mentor call, then Fee support. Narrate the fall in risk.")

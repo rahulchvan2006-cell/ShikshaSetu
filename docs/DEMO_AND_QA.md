@@ -5,7 +5,7 @@
 | Time | Driver | Narrator |
 |---|---|---|
 | 0:00 | Hero screen | “A student doesn't drop out in one day. They slide — quietly. Most colleges notice after they're gone.” |
-| 0:15 | Click **Play Aarav's story** / Rescue Radar | “Aarav: zero subjects approved, fees behind, living away. Our model flags him in semester one — 98% risk.” |
+| 0:15 | Fill info, click **Reveal my avatar** | “Give your info — a random custom avatar appears and tells you: happy, in strain, or sad.” |
 | 0:35 | Click **Mentor call**, then **Fee support** | “Other teams predict dropout. We simulate the rescue. Watch the future change.” (98% → ~52%) |
 | 0:55 | Scroll to Personas | “Clustering found why: the Silent Disengaged persona — 80% drop out. They don't complain. They disappear.” |
 | 1:10 | Mentor Queue | “890 students flagged early, ranked for human outreach. Support first, judgement never.” |

@@ -4,20 +4,12 @@ const $$ = s => [...document.querySelectorAll(s)];
 const F = Object.fromEntries(M.features.map((f,i)=>[f,i]));
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>el.classList.remove('show'),3600);}
 
-const STUDENTS = {
-  aarav:{name:'Aarav', tag:'Silent slide', emoji:'🧑', color:'#fb7185',
-    face:{skin:0xc68863,hair:0x1f2937,shirt:0xe11d48,style:'cap'},
-    vals:{'Curricular units 1st sem (approved)':0,'Curricular units 1st sem (grade)':0,'Curricular units 1st sem (enrolled)':6,'Curricular units 1st sem (evaluations)':2,'Admission grade':124,'Age at enrollment':21},
-    fees:false,scholar:false,debtor:true,displaced:true,missed:3},
-  meera:{name:'Meera', tag:'Steady climber', emoji:'👩', color:'#34d399',
-    face:{skin:0xa96b4a,hair:0x111827,shirt:0x0d9488,style:'ponytail'},
-    vals:{'Curricular units 1st sem (approved)':6,'Curricular units 1st sem (grade)':14.5,'Curricular units 1st sem (enrolled)':6,'Curricular units 1st sem (evaluations)':8,'Admission grade':142,'Age at enrollment':19},
-    fees:true,scholar:true,debtor:false,displaced:false,missed:0},
-  kabir:{name:'Kabir', tag:'Overloaded', emoji:'🧑‍🎓', color:'#fbbf24',
-    face:{skin:0xe0ac84,hair:0x3b2314,shirt:0x2563eb,style:'headphones'},
-    vals:{'Curricular units 1st sem (approved)':9,'Curricular units 1st sem (grade)':11.8,'Curricular units 1st sem (enrolled)':13,'Curricular units 1st sem (evaluations)':17,'Admission grade':131,'Age at enrollment':27},
-    fees:true,scholar:false,debtor:false,displaced:true,missed:0},
-};
+const SKINS=[0xc68863,0xa96b4a,0xe0ac84,0x8d5524,0xf1c27d,0x6b4423];
+const HAIRS=[0x1f2937,0x111827,0x3b2314,0x000000,0x4a2c14,0x374151];
+const SHIRTS=[0xe11d48,0x0d9488,0x2563eb,0x7c3aed,0xf59e0b,0x059669,0xdb2777,0x0891b2];
+const STYLES=['cap','ponytail','headphones'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function randomFace(){return {skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(SHIRTS),style:pick(STYLES)};}
 const SLIDERS=[
   ['Curricular units 1st sem (approved)','Subjects approved',0,12,1],
   ['Curricular units 1st sem (grade)','Semester grade (0–20)',0,18,.1],
@@ -25,14 +17,7 @@ const SLIDERS=[
   ['Curricular units 1st sem (evaluations)','Evaluations attempted',0,24,1],
 ];
 const PERSONAS=['🌱 Steady Climber','🔥 Overloaded Achiever','🚨 Silent Disengaged'];
-let current='aarav', inputs=[...M.medians];
-
-$('#studentPicker').innerHTML=Object.entries(STUDENTS).map(([key,s])=>`
-  <button class="student-btn" data-student="${key}" type="button" role="tab">
-    <span class="avatar" style="background:${s.color}33">${s.emoji}</span>
-    <strong>${s.name}</strong><small>${s.tag}</small>
-  </button>`).join('');
-$$('.student-btn').forEach(b=>b.addEventListener('click',()=>selectStudent(b.dataset.student)));
+let studentName='You', submitted=null, inputs=[...M.medians];
 
 function buildSliders(){
   $('#sliders').innerHTML=SLIDERS.map(([f,label,min,max,step])=>`
@@ -52,20 +37,35 @@ function syncOutputs(){
   $('#scholarToggle').checked=inputs[F['Scholarship holder']]===1;
   $('#debtorToggle').checked=inputs[F['Debtor']]===1;
 }
-function selectStudent(key){
-  current=key;const s=STUDENTS[key];inputs=[...M.medians];
-  Object.entries(s.vals).forEach(([f,v])=>inputs[F[f]]=v);
-  inputs[F['Tuition fees up to date']]=s.fees?1:0;
-  inputs[F['Scholarship holder']]=s.scholar?1:0;
-  inputs[F['Debtor']]=s.debtor?1:0;
-  inputs[F['Displaced']]=s.displaced?1:0;
-  inputs[F['Curricular units 1st sem (without evaluations)']]=s.missed;
-  $$('.student-btn').forEach(b=>b.classList.toggle('active',b.dataset.student===key));
-  $('#stageName').textContent=s.name;
-  window.__student=s;
-  $('#rescueLog').innerHTML='<p>No support applied yet.</p>';
-  syncOutputs();predict();
+function revealAvatar(shuffleOnly=false){
+  if(!shuffleOnly){
+    studentName=($('#inName').value||'You').trim()||'You';
+    inputs=[...M.medians];
+    inputs[F['Curricular units 1st sem (approved)']]=+$('#inApproved').value;
+    inputs[F['Curricular units 1st sem (grade)']]=+$('#inGrade').value;
+    inputs[F['Curricular units 1st sem (enrolled)']]=+$('#inEnrolled').value;
+    inputs[F['Curricular units 1st sem (evaluations)']]=+$('#inEval').value;
+    inputs[F['Age at enrollment']]=+$('#inAge').value;
+    inputs[F['Admission grade']]=+$('#inAdmission').value;
+    inputs[F['Tuition fees up to date']]=$('#inFees').checked?1:0;
+    inputs[F['Scholarship holder']]=$('#inScholar').checked?1:0;
+    inputs[F['Debtor']]=$('#inDebtor').checked?1:0;
+    inputs[F['Displaced']]=$('#inAway').checked?1:0;
+    inputs[F['Curricular units 1st sem (without evaluations)']]=Math.max(0,+$('#inEnrolled').value-Math.min(+$('#inEnrolled').value,+$('#inEval').value));
+    submitted=[...inputs];
+    $('#rescueLog').innerHTML='<p>No support applied yet.</p>';
+  }
+  window.__student={name:studentName,seed:Date.now()+Math.random(),face:randomFace()};
+  $('#stageName').textContent=studentName+' · your avatar';
+  syncOutputs();
+  const risk=predict();
+  const emotion=risk>=60?'😢 Sad — needs support now':risk>=35?'😖 In strain — check in soon':'😊 Happy — on track';
+  toast(`${studentName}, your avatar says: ${emotion} (${risk}% risk)`);
+  confetti();
 }
+$('#infoForm').addEventListener('submit',e=>{e.preventDefault();revealAvatar(false);
+  document.querySelector('.stage-card').scrollIntoView({behavior:'smooth',block:'center'});});
+$('#shuffleBtn').addEventListener('click',()=>revealAvatar(true));
 function predict(){
   const z=inputs.map((v,i)=>(v-M.scalerMean[i])/M.scalerScale[i]);
   const logits=M.clfCoef.map((row,c)=>M.clfIntercept[c]+row.reduce((s,w,i)=>s+w*z[i],0));
@@ -81,12 +81,12 @@ function predict(){
   $('#riskPct').textContent=risk+'%';
   $('#verdictTitle').textContent=risk>=60?'Rescue window open':risk>=35?'Watch closely':'On track';
   $('#verdictText').textContent=risk>=60
-    ?`${STUDENTS[current].name} is sliding silently. A mentor call this week can still change the ending.`
+    ?`${studentName} is sliding silently. A mentor call this week can still change the ending.`
     :risk>=35?'Early signs of strain. A check-in now prevents a crisis later.'
     :'Signals look healthy. Light-touch support keeps the climb going.';
   $('#personaChip').textContent=PERSONAS[best];
   $('#gradeChip').textContent='Next grade ≈ '+grade.toFixed(1)+' / 20';
-  $('#moodChip').textContent=risk>=60?'😟 Needs support now':risk>=35?'😐 Feeling the strain':'😊 Confident and climbing';
+  $('#moodChip').textContent=risk>=60?'😢 Sad — needs support now':risk>=35?'😖 In strain — check in soon':'😊 Happy — on track';
   [['Dropout','#barDropout','#pctDropout'],['Enrolled','#barEnrolled','#pctEnrolled'],['Graduate','#barGraduate','#pctGraduate']]
     .forEach(([k,bar,pct])=>{const v=Math.round(proba[k]*100);$(bar).style.width=v+'%';$(pct).textContent=v+'%';});
   const di=M.clfClasses.indexOf('Dropout');
@@ -119,7 +119,7 @@ $$('[data-action]').forEach(b=>b.addEventListener('click',()=>{
   }else if(b.dataset.action==='scholarship'){
     inputs[F['Scholarship holder']]=1;inputs[F['Tuition fees up to date']]=1;
     log('🎓 Scholarship guidance given.');
-  }else{selectStudent(current);toast('Student reset');return;}
+  }else{if(submitted)inputs=[...submitted];$('#rescueLog').innerHTML='<p>No support applied yet.</p>';syncOutputs();predict();toast('Reset to your info');return;}
   syncOutputs();const after=predict();
   log(`🛟 Risk ${before}% → <strong>${after}%</strong>. Early support works.`);
   toast(`🛟 Support applied — risk ${before}% → ${after}%`);
@@ -156,4 +156,5 @@ $('#metrics').innerHTML=`
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1});
 $$('.section-title,.card,.persona,.trust-grid article').forEach(el=>{el.classList.add('reveal');io.observe(el);});
 buildSliders();
-selectStudent('aarav');
+window.__student={name:'You',seed:1,face:randomFace()};
+syncOutputs();predict();

@@ -16,7 +16,7 @@ Select a student and their interactive 3D face, dropout risk and future respond 
 
 Other teams predict dropout. We built a **rescue simulator**:
 
-1. **Aarav preset** — 0 subjects approved, fees behind, living away → **98% dropout risk**
+1. **Give your info** — name + subjects, grade, fees → a random custom 3D avatar is created and shows Happy / In strain / Sad
 2. Click **📞 Mentor call + study plan** → risk falls
 3. Click **💸 Fee support** → risk falls again, live in front of judges
 4. **Change the support. Watch the future change.**
