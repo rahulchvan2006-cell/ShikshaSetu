@@ -1,0 +1,17 @@
+{
+  "Ridge": {
+    "MAE": 1.541,
+    "RMSE": 2.648,
+    "R2": 0.737
+  },
+  "RandomForest": {
+    "MAE": 1.422,
+    "RMSE": 2.625,
+    "R2": 0.741
+  },
+  "HistGradientBoosting": {
+    "MAE": 1.472,
+    "RMSE": 2.634,
+    "R2": 0.739
+  }
+}

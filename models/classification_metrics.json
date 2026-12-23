@@ -1,0 +1,71 @@
+{
+  "LogisticRegression": {
+    "accuracy": 0.701,
+    "dropout_recall": 0.644,
+    "dropout_f1": 0.713,
+    "macro_f1": 0.661,
+    "confusion_matrix": [
+      [
+        183,
+        77,
+        24
+      ],
+      [
+        32,
+        95,
+        32
+      ],
+      [
+        14,
+        86,
+        342
+      ]
+    ]
+  },
+  "RandomForest": {
+    "accuracy": 0.727,
+    "dropout_recall": 0.708,
+    "dropout_f1": 0.726,
+    "macro_f1": 0.63,
+    "confusion_matrix": [
+      [
+        201,
+        35,
+        48
+      ],
+      [
+        49,
+        43,
+        67
+      ],
+      [
+        20,
+        23,
+        399
+      ]
+    ]
+  },
+  "HistGradientBoosting": {
+    "accuracy": 0.724,
+    "dropout_recall": 0.715,
+    "dropout_f1": 0.726,
+    "macro_f1": 0.637,
+    "confusion_matrix": [
+      [
+        203,
+        42,
+        39
+      ],
+      [
+        48,
+        49,
+        62
+      ],
+      [
+        24,
+        29,
+        389
+      ]
+    ]
+  }
+}

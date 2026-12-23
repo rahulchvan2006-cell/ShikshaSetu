@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShikshaSetu — The bridge before they fall</title>
+<meta name="description" content="ML early-warning and rescue simulator that spots students at risk of dropping out and shows which support changes their future." />
+<link rel="stylesheet" href="styles.css" />
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2308121f'/%3E%3Cpath d='M8 72 Q50 18 92 72' stroke='%23f59e0b' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='38' r='9' fill='%2322d3ee'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">🌉</span><span>SHIKSHA<strong>SETU</strong></span></a>
+  <nav><a href="#radar">Rescue Radar</a><a href="#personas">Personas</a><a href="#queue">Mentor Queue</a><a href="#arena">Model Arena</a><a href="#ethics">Ethics</a></nav>
+  <span class="live-pill"><i></i>EARLY WARNING LIVE</span>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">PROJECT 06 · INCLUSIVE & EQUITABLE EDUCATION</p>
+    <h1>The bridge<br />before <span>they fall.</span></h1>
+    <p class="lede">Most colleges discover a dropout after the student is gone. ShikshaSetu spots the silent slide in semester one — then shows exactly which support pulls them back.</p>
+    <div class="hero-cta">
+      <a class="btn primary big" href="#radar">🚨 Open Rescue Radar</a>
+      <button class="btn glass big" id="storyBtn" type="button">▶ Play Aarav's story</button>
+    </div>
+    <div class="stat-strip">
+      <div><strong>4,424</strong><small>students analysed</small></div>
+      <div><strong>32.1%</strong><small>dropped out in data</small></div>
+      <div><strong>890</strong><small>high-risk flagged early</small></div>
+      <div><strong>71%</strong><small>dropouts caught (best model)</small></div>
+    </div>
+  </div>
+  <div class="bridge-stage tilt">
+    <div class="stage-badges"><span class="badge3d">🧊 INTERACTIVE 3D · DRAG ME</span><span class="badge3d spline-badge">Built with Spline-style 3D</span></div>
+    <canvas id="bridge3d" aria-label="Interactive 3D bridge: student orb travels from semester slide to graduation"></canvas>
+    <div class="stage-labels"><span class="lbl red-l">SEM 1 SLIDE</span><span class="lbl amber-l">SUPPORT</span><span class="lbl green-l">GRADUATE 🎓</span></div>
+    <div class="bridge-caption" id="bridgeCaption">A student doesn't drop out in one day. They slide — quietly. Drag the bridge.</div>
+  </div>
+</section>
+
+<section class="section" id="radar">
+  <div class="section-head">
+    <p class="eyebrow">RESCUE RADAR · LIVE WHAT-IF SIMULATOR</p>
+    <h2>Change the support.<br />Watch the future change.</h2>
+    <p>Real trained models in your browser: outcome classifier + grade regression + profile clustering. Move a slider, apply an intervention, see risk move.</p>
+  </div>
+  <div class="preset-row">
+    <button class="btn small danger preset" data-preset="aarav" type="button">🧑 Aarav — silent slide</button>
+    <button class="btn small glass preset" data-preset="meera" type="button">👩 Meera — steady climber</button>
+    <button class="btn small glass preset" data-preset="kabir" type="button">🧑‍🎓 Kabir — overloaded</button>
+  </div>
+  <div class="radar-grid">
+    <article class="panel controls">
+      <h3>Student signals <span class="badge">SEMESTER 1 ONLY</span></h3>
+      <div id="sliders"></div>
+      <div class="toggle-grid">
+        <label><input type="checkbox" id="feesToggle"> Fees up to date</label>
+        <label><input type="checkbox" id="scholarToggle"> Scholarship</label>
+        <label><input type="checkbox" id="debtorToggle"> Has debt</label>
+        <label><input type="checkbox" id="displacedToggle"> Living away</label>
+      </div>
+    </article>
+    <article class="panel verdict">
+      <div class="risk-ring" id="riskRing"><div><strong id="riskPct">–</strong><small>dropout risk</small></div></div>
+      <h3 id="verdictTitle">Analysing…</h3>
+      <p id="verdictText"></p>
+      <div class="outcome-bars">
+        <div><span>Dropout</span><div class="bar"><i id="barDropout" class="red"></i></div><strong id="pctDropout"></strong></div>
+        <div><span>Enrolled</span><div class="bar"><i id="barEnrolled" class="amber"></i></div><strong id="pctEnrolled"></strong></div>
+        <div><span>Graduate</span><div class="bar"><i id="barGraduate" class="green"></i></div><strong id="pctGraduate"></strong></div>
+      </div>
+      <div class="mini-grid">
+        <div><small>Predicted next-sem grade</small><strong id="predGrade">–</strong></div>
+        <div><small>Student persona</small><strong id="personaName">–</strong></div>
+      </div>
+      <h4>Why the model is worried</h4>
+      <div id="drivers"></div>
+    </article>
+    <article class="panel rescue">
+      <h3>🛟 Rescue plan</h3>
+      <p class="muted">Apply support and watch the radar respond. This is the demo moment: intervention, not just prediction.</p>
+      <div class="rescue-actions">
+        <button class="btn primary rescue-btn" data-action="mentor" type="button">📞 Mentor call + study plan</button>
+        <button class="btn glass rescue-btn" data-action="fees" type="button">💸 Fee support / instalment</button>
+        <button class="btn glass rescue-btn" data-action="scholarship" type="button">🎓 Scholarship guidance</button>
+        <button class="btn ghost rescue-btn" data-action="reset" type="button">Reset student</button>
+      </div>
+      <div class="rescue-log" id="rescueLog"><p>No intervention yet. The slide continues…</p></div>
+      <div class="human-note">⚖️ Human review required. ShikshaSetu supports students — it never labels or penalises them.</div>
+    </article>
+  </div>
+</section>
+
+<section class="section spline-lab" id="spline">
+  <div class="section-head"><p class="eyebrow">SPLINE 3D LAB · LIVE EMBED</p><h2>Touch it. It reacts.</h2>
+  <p>Interactive Spline scene embedded with the official spline-viewer — move your cursor, drag, play. If the venue Wi-Fi dies, our offline 3D bridge above keeps the demo alive.</p></div>
+  <div class="spline-frame tilt">
+    <spline-viewer url="https://prod.spline.design/UWoeqiir20o49Dah/scene.splinecode" events-target="global" loading-anim-type="spinner-small-dark"></spline-viewer>
+    <div class="spline-fallback">🧊 Spline 3D scene loading…<br><small>Needs internet once. Offline fallback: interactive bridge in the hero.</small></div>
+  </div>
+  <p class="fine center">3D scene via <a href="https://spline.design/3d-design" target="_blank" rel="noopener">Spline</a> viewer embed · ShikshaSetu bridge scene is original and runs offline</p>
+</section>
+
+<section class="section" id="personas">
+  <div class="section-head"><p class="eyebrow">MEMBER 3 · CLUSTERING</p><h2>Three personas.<br />One invisible emergency.</h2>
+  <p>K-Means (k=3, silhouette 0.356) found the pattern no spreadsheet shows.</p></div>
+  <div class="persona-grid">
+    <article class="persona green-card"><span>🌱</span><h3>Steady Climbers</h3><strong>57% graduate</strong><p>~6 subjects enrolled, 5.2 approved, grade 12.7, fees mostly current. Keep them climbing.</p></article>
+    <article class="persona amber-card"><span>🔥</span><h3>Overloaded Achievers</h3><strong>63% graduate</strong><p>13 subjects enrolled, 11.6 approved, older students juggling more. Watch burnout, not ability.</p></article>
+    <article class="persona red-card"><span>🚨</span><h3>Silent Disengaged</h3><strong>80% drop out</strong><p>4.2 enrolled, almost 0 approved, grade 0.3, fees behind. They don't complain. They disappear. This is who we rescue.</p></article>
+  </div>
+</section>
+
+<section class="section" id="queue">
+  <div class="section-head"><p class="eyebrow">MENTOR QUEUE · DASHBOARD</p><h2>Who needs a human first?</h2>
+  <p>Anonymised highest-risk students from the real dataset, ranked for mentor outreach. Support first, judgement never.</p></div>
+  <div class="kpi-row">
+    <article><small>Cohort</small><strong>4,424</strong><span>students</span></article>
+    <article><small>High risk ≥60%</small><strong class="red-text">890</strong><span>mentor outreach</span></article>
+    <article><small>Watch zone</small><strong class="amber-text">506</strong><span>check in this week</span></article>
+    <article><small>Avg predicted grade</small><strong>10.5 / 20</strong><span>next semester</span></article>
+  </div>
+  <div class="panel"><div id="queueList" class="queue-list"></div>
+  <button class="btn primary" id="exportBtn" type="button">Export mentor queue CSV</button></div>
+</section>
+
+<section class="section" id="arena">
+  <div class="section-head"><p class="eyebrow">MODEL ARENA · HONEST METRICS</p><h2>Three members. Three models.<br />One bridge.</h2></div>
+  <div class="arena-grid">
+    <article class="panel"><h3>Member 1 · Regression</h3><p class="muted">Predict next-semester grade</p><div id="regMetrics"></div><p class="fine">Ridge R² 0.737 · MAE 1.54 grade points</p></article>
+    <article class="panel"><h3>Member 2 · Classification</h3><p class="muted">Dropout / Enrolled / Graduate</p><div id="clfMetrics"></div><p class="fine">Best dropout recall 71.5% — catching students matters more than accuracy</p></article>
+    <article class="panel"><h3>Member 3 · Clustering</h3><p class="muted">Student personas</p><div id="cluMetrics"></div><p class="fine">Silent Disengaged cluster: 80% dropout</p></article>
+  </div>
+</section>
+
+<section class="section ethics" id="ethics">
+  <div class="section-head"><p class="eyebrow">ETHICS SHIELD · 10 MARKS, TAKEN SERIOUSLY</p><h2>Support, not surveillance.</h2></div>
+  <div class="ethics-grid">
+    <article>🚫<h3>No sensitive attributes</h3><p>Gender, nationality and parents' occupation excluded from deployed models.</p></article>
+    <article>🕐<h3>No leakage</h3><p>Only enrolment + semester-1 signals. We predict early enough to act.</p></article>
+    <article>🧑‍🏫<h3>Human decides</h3><p>Risk score starts a conversation. Mentors decide the support.</p></article>
+    <article>🔒<h3>Anonymised</h3><p>Public UCI dataset, IDs masked, no personal data.</p></article>
+  </div>
+  <div class="closing"><h2>Every dropout was once<br />a student nobody called.</h2><p>ShikshaSetu makes the call happen in time.</p>
+  <a class="btn primary big" href="#radar">Run the rescue demo ↑</a></div>
+</section>
+</main>
+<footer><strong>ShikshaSetu</strong> · UCI Predict Students' Dropout & Academic Success dataset (4,424 students) · Demo models trained on public anonymised data · Support tool, not a label.</footer>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+<script src="member4_dashboard/models.js"></script>
+<script type="module" src="scene3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
