@@ -44,6 +44,15 @@ function revealAvatar(shuffleOnly=false){
   const risk=predict();
   const emotion=risk>=60?'😢 Sad — needs support now':risk>=35?'😖 In strain — check in soon':'😊 Happy — on track';
   toast(`${studentName}, your avatar says: ${emotion} (${risk}% risk)`);
+  if(!shuffleOnly)addRecord({student_name:studentName,
+    subjects_approved:inputs[F['Curricular units 1st sem (approved)']],
+    semester_grade:inputs[F['Curricular units 1st sem (grade)']],
+    fees_up_to_date:inputs[F['Tuition fees up to date']]===1?'Yes':'No',
+    scholarship:inputs[F['Scholarship holder']]===1?'Yes':'No',
+    debtor:inputs[F['Debtor']]===1?'Yes':'No',
+    dropout_risk_pct:risk,emotion:risk>=60?'Sad':risk>=35?'In strain':'Happy',
+    support_needed:supportNeeds().map(n=>n.label.replace(/^[^ ]+ /,'')).join('; ')||'None',
+    teacher_name:'',teacher_response:'Awaiting teacher',response_channel:'',status:risk>=35?'Pending':'Safe'});
   confetti();
 }
 ['inApproved','inGrade','inEnrolled','inEval','inAge','inAdmission'].forEach(id=>{
@@ -256,6 +265,13 @@ $$('[data-teacher]').forEach(b=>b.addEventListener('click',()=>{
     text=`Hi ${st.name}, these existing scholarships may fit you:\n`+SCHOLARSHIPS.map((a,i)=>`${i+1}. ${a}`).join('\n')+`\nBring income certificate + last marks card; I will help you apply before deadlines.`;
   }
   sendMessage(st.name,text);
+  addRecord({student_name:st.name,subjects_approved:st.approved??'',semester_grade:st.grade??'',
+    fees_up_to_date:st.fees?'Yes':'No',scholarship:'',debtor:'',
+    dropout_risk_pct:st.risk,emotion:st.emotion,
+    support_needed:st.needs.map(needLabel).join('; '),
+    teacher_name:userName||'Teacher',
+    teacher_response:{mentor:'Sent mentor call + study-hour schedule',fees:'Sent fee alternatives',scholarship:'Sent existing scholarships'}[b.dataset.teacher],
+    response_channel:'Inbox',status:'Guided'});
   const logEl=$('#teacherLog');
   if(logEl.textContent.includes('No guidance'))logEl.innerHTML='';
   logEl.insertAdjacentHTML('beforeend',`<p>✅ Sent to <strong>${st.name}</strong>: ${needLabel(b.dataset.teacher)}</p>`);
@@ -270,3 +286,64 @@ function renderInbox(){
     `<div class="inbox-msg"><strong>👩‍🏫 ${m.from}</strong> · ${m.at}\n${m.text}</div>`).join('')
     :'<p class="note">No messages yet. When your teacher guides you, it appears here.</p>';
 }
+
+// ---------- New dataset: support_records ----------
+const RECORD_COLS=['record_id','student_name','submitted_at','subjects_approved','semester_grade','fees_up_to_date','scholarship','debtor','dropout_risk_pct','emotion','support_needed','teacher_name','teacher_response','response_channel','status'];
+const SEED_RECORDS=[
+ {student_name:'Charvi',submitted_at:'2026-12-23 11:20',subjects_approved:4,semester_grade:15,fees_up_to_date:'No',scholarship:'No',debtor:'Yes',dropout_risk_pct:23,emotion:'Happy',support_needed:'Scholarship guidance',teacher_name:'Meena Mam',teacher_response:'Sent existing scholarships list',response_channel:'Inbox',status:'Guided'},
+ {student_name:'STU-3340',submitted_at:'2026-12-23 10:05',subjects_approved:0,semester_grade:0,fees_up_to_date:'No',scholarship:'No',debtor:'Yes',dropout_risk_pct:99,emotion:'Sad',support_needed:'Mentor call + study plan; Fee support',teacher_name:'',teacher_response:'Awaiting teacher',response_channel:'',status:'Pending'},
+ {student_name:'STU-1876',submitted_at:'2026-12-23 10:20',subjects_approved:2,semester_grade:7,fees_up_to_date:'Yes',scholarship:'No',debtor:'No',dropout_risk_pct:71,emotion:'Sad',support_needed:'Mentor call + study plan; Scholarship guidance',teacher_name:'',teacher_response:'Awaiting teacher',response_channel:'',status:'Pending'},
+ {student_name:'STU-0455',submitted_at:'2026-12-23 10:40',subjects_approved:6,semester_grade:14.5,fees_up_to_date:'Yes',scholarship:'Yes',debtor:'No',dropout_risk_pct:3,emotion:'Happy',support_needed:'None',teacher_name:'',teacher_response:'No action needed',response_channel:'',status:'Safe'},
+];
+function getRecords(){
+  try{return JSON.parse(localStorage.getItem('shiksha_records')||'null')||[...SEED_RECORDS];}
+  catch(e){return [...SEED_RECORDS];}
+}
+function addRecord(rec){
+  const records=getRecords();
+  rec.record_id=records.length+1;
+  rec.submitted_at=new Date().toISOString().slice(0,16).replace('T',' ');
+  records.push(rec);
+  localStorage.setItem('shiksha_records',JSON.stringify(records));
+  renderDataset();
+}
+function renderDataset(){
+  const records=getRecords();
+  $('#datasetCount').textContent=`${records.length} records in support_records.csv (live, grows automatically)`;
+  const show=['record_id','student_name','dropout_risk_pct','emotion','support_needed','teacher_name','teacher_response','status'];
+  $('#datasetTable').innerHTML='<tr>'+show.map(c=>`<th>${c}</th>`).join('')+'</tr>'+
+    records.slice().reverse().map(r=>'<tr>'+show.map(c=>`<td>${r[c]??''}</td>`).join('')+'</tr>').join('');
+}
+$('#datasetDownload').addEventListener('click',()=>{
+  const records=getRecords();
+  const csv=[RECORD_COLS.join(',')].concat(records.map(r=>RECORD_COLS.map(c=>`"${String(r[c]??'').replaceAll('"','""')}"`).join(','))).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='support_records.csv';a.click();URL.revokeObjectURL(a.href);
+  toast('support_records.csv downloaded 📄');
+});
+renderDataset();
+// ---------- WhatsApp agent ----------
+function whatsappMessage(st){
+  const needs=st.needs.map(needLabel).join(', ')||'a quick check-in';
+  return `Namaste ${st.name}, this is ${userName||'your teacher'} from ShikshaSetu. `+
+    `Our system shows you may need support (${st.emotion}, ${st.risk}% risk): ${needs}. `+
+    `Please do not worry — we are with you. Mentor call tomorrow 4:00 PM. `+
+    `Study hours: Mon–Fri 6–8 PM, Sat 10 AM–12 PM. `+
+    `For fees/scholarship, come to my cabin and we will arrange alternatives together. Reply to this message so I know you received it.`;
+}
+$('#waBtn').addEventListener('click',()=>{
+  if(!teacherSelected){toast('Select a student first');return;}
+  const st=teacherSelected;
+  const phone=($('#waPhone').value||'').replace(/\D/g,'');
+  const text=encodeURIComponent(whatsappMessage(st));
+  const url=phone?`https://wa.me/${phone.length===10?'91'+phone:phone}?text=${text}`
+                 :`https://wa.me/?text=${text}`;
+  window.open(url,'_blank');
+  addRecord({student_name:st.name,subjects_approved:st.approved??'',semester_grade:st.grade??'',
+    fees_up_to_date:st.fees?'Yes':'No',scholarship:'',debtor:'',dropout_risk_pct:st.risk,
+    emotion:st.emotion,support_needed:st.needs.map(needLabel).join('; '),
+    teacher_name:userName||'Teacher',teacher_response:'WhatsApp agent auto-wrote message; Mam sends on WhatsApp',
+    response_channel:'WhatsApp',status:'Guided'});
+  toast('💬 WhatsApp opened with auto-written message — Mam just taps Send');
+});

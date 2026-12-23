@@ -170,3 +170,15 @@ footer{padding:28px 5vw 42px;color:var(--muted);border-top:1px solid var(--line)
 .inbox-msg strong{color:#fbbf24}
 body.teacher .hero,body.teacher .studio,body.teacher .inbox{display:none}
 body.student .teacher-panel{display:none!important}
+
+.wa-label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:850;color:#cbd5e1}
+.wa-label input{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700}
+.wa-btn{background:linear-gradient(90deg,#16a34a,#22c55e)!important;color:#fff!important;border:0!important}
+.dataset-card{padding:22px}
+.dataset-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-weight:900}
+.dataset-dl{width:auto;padding:12px 18px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px}
+#datasetTable{border-collapse:collapse;width:100%;font-size:13.5px;min-width:900px}
+#datasetTable th,#datasetTable td{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;white-space:nowrap}
+#datasetTable th{background:rgba(245,158,11,.14);color:#fcd34d}
+.dataset-note{margin-top:14px}

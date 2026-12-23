@@ -1,0 +1,9 @@
+record_id,student_name,submitted_at,subjects_approved,semester_grade,fees_up_to_date,scholarship,debtor,dropout_risk_pct,emotion,support_needed,teacher_name,teacher_response,response_channel,status
+1,Charvi,2026-12-23 11:20,4,15.0,No,No,Yes,23,Happy,Scholarship guidance,Meena Mam,Sent existing scholarships list,Inbox,Guided
+2,Rahul,2026-12-23 13:35,0,0.0,No,No,Yes,96,Sad,Mentor call + study plan; Fee support; Scholarship guidance,Meena Mam,Sent study-hour schedule + fee alternatives + scholarships,Inbox + WhatsApp,Guided
+3,STU-3340,2026-12-23 10:05,0,0.0,No,No,Yes,99,Sad,Mentor call + study plan; Fee support,,Awaiting teacher,,Pending
+4,STU-2211,2026-12-23 10:12,1,4.5,No,No,No,94,Sad,Mentor call + study plan; Fee support,,Awaiting teacher,,Pending
+5,STU-1876,2026-12-23 10:20,2,7.0,Yes,No,No,71,Sad,Mentor call + study plan; Scholarship guidance,,Awaiting teacher,,Pending
+6,STU-0923,2026-12-23 10:31,3,9.0,Yes,No,No,44,In strain,Mentor call + study plan; Scholarship guidance,,Awaiting teacher,,Pending
+7,STU-0455,2026-12-23 10:40,6,14.5,Yes,Yes,No,3,Happy,None,,No action needed,,Safe
+8,STU-3102,2026-12-23 10:52,5,12.0,Yes,No,No,18,Happy,Scholarship guidance,,Awaiting teacher,,Pending

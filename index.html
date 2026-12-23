@@ -116,6 +116,8 @@
           <button class="action primary" data-teacher="mentor" type="button">📞 Call + send study-hour schedule</button>
           <button class="action" data-teacher="fees" type="button">💸 Send fee alternatives</button>
           <button class="action" data-teacher="scholarship" type="button">🎓 Send existing scholarships</button>
+          <label class="wa-label">Student WhatsApp number (optional)<input id="waPhone" type="tel" placeholder="e.g. 9876543210" maxlength="15"></label>
+          <button class="action wa-btn" id="waBtn" type="button">💬 WhatsApp agent: auto-write message for Mam to send</button>
         </div>
         <div class="log" id="teacherLog"><p>No guidance sent yet.</p></div>
       </article>
@@ -125,6 +127,16 @@
   <section class="inbox" id="inbox">
     <div class="section-title"><p class="kicker">MY INBOX</p><h2>Guidance from your teacher.</h2></div>
     <div id="inboxList" class="inbox-list"><p class="note">No messages yet. When your teacher guides you, it appears here.</p></div>
+  </section>
+
+  <section class="dataset" id="dataset">
+    <div class="section-title"><p class="kicker">NEW DATASET · support_records.csv</p><h2>Every student saved. Every teacher response recorded.</h2></div>
+    <div class="dash-card dataset-card">
+      <div class="dataset-head"><span id="datasetCount">Records loading…</span>
+      <button class="action primary dataset-dl" id="datasetDownload" type="button">⬇ Download support_records.csv</button></div>
+      <div class="table-wrap"><table id="datasetTable"></table></div>
+      <p class="note dataset-note">Separate from data.csv (training data). This is the live support dataset: student info, risk, emotion, support needed, teacher response and status. New rows appear automatically when a student reveals their avatar and when a teacher responds.</p>
+    </div>
   </section>
 
   <section class="dashboard" id="dashboard">
