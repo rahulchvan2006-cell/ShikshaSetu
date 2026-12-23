@@ -39,7 +39,7 @@ function revealAvatar(shuffleOnly=false){
     $('#rescueLog').innerHTML='<p>No support applied yet.</p>';
   }
   window.__student={name:studentName,seed:Date.now()+Math.random(),face:randomFace()};
-  $('#stageName').textContent=studentName+' · your avatar';
+  $('#stageName').textContent=studentName+(userUsn?' · '+userUsn:'')+' · your avatar';
   syncOutputs();
   const risk=predict();
   const emotion=risk>=60?'😢 Sad — needs support now':risk>=35?'😖 In strain — check in soon':'😊 Happy — on track';
@@ -98,7 +98,7 @@ function predict(){
     ? needs.map(n=>`<span class="need-chip">${n.label}</span>`).join('')+'<br>Your teacher can see this and guide you.'
     : '<span class="need-chip ok">No urgent support</span> Keep going — light check-ins are enough.');
   if(submitted&&studentName&&studentName!=='You'){
-    localStorage.setItem('shiksha_student',JSON.stringify({name:studentName,risk,
+    localStorage.setItem('shiksha_student',JSON.stringify({name:studentName,usn:userUsn,risk,
       emotion:risk>=60?'Sad':risk>=35?'In strain':'Happy',needs:needs.map(n=>n.key),
       approved:inputs[F['Curricular units 1st sem (approved)']],
       grade:inputs[F['Curricular units 1st sem (grade)']],
@@ -176,16 +176,39 @@ function supportNeeds(){
   return needs;
 }
 // ---------- Login: student / teacher ----------
-let role='student', userName='';
+let role='student', userName='', userUsn='';
 $$('.role-tab').forEach(b=>b.addEventListener('click',()=>{
   role=b.dataset.role;
   $$('.role-tab').forEach(x=>x.classList.toggle('active',x===b));
-  $('#loginCodeWrap').hidden=role!=='teacher';
+  $('#loginUsnWrap').hidden=role!=='student';
+  $('#loginNameLabel').textContent=role==='teacher'?'Username (your name)':'Name';
+  $('#loginError').hidden=true;
   $('#loginBtn').textContent=role==='teacher'?'Enter as Teacher →':'Enter as Student →';
 }));
 $('#loginForm').addEventListener('submit',e=>{
   e.preventDefault();
-  userName=($('#loginName').value||'').trim()||(role==='teacher'?'Teacher':'Student');
+  const err=$('#loginError');
+  userName=($('#loginName').value||'').trim();
+  const password=($('#loginPassword').value||'').trim();
+  if(role==='student'){
+    userUsn=($('#loginUsn').value||'').trim().toUpperCase();
+    if(!/^4VV24CI[0-9]+$/.test(userUsn)){
+      err.textContent='❌ USN must start with 4VV24CI followed by your number, e.g. 4VV24CI001';
+      err.hidden=false;return;
+    }
+    if(password.toUpperCase()!==userUsn){
+      err.textContent='❌ Password must be the same as your USN ('+userUsn+')';
+      err.hidden=false;return;
+    }
+  }else{
+    userUsn='';
+    if(password!=='VVCE'){
+      err.textContent='❌ Teacher password must be VVCE';
+      err.hidden=false;return;
+    }
+  }
+  err.hidden=true;
+  if(!userName)userName=role==='teacher'?'Teacher':'Student';
   document.body.className=role;
   $('#loginScreen').classList.add('hidden');
   if(role==='student'){
@@ -234,7 +257,7 @@ function renderTeacherList(){
   $('#teacherList').innerHTML=list.map((st,i)=>`
     <button type="button" class="teacher-student" data-i="${i}">
       <span><strong>${st.name}${st.live?' ⭐ just submitted':''}</strong>
-      <small>${st.emotion} · approved ${st.approved} · grade ${st.grade}/20 · fees ${st.fees?'current':'behind'}</small>
+      <small>${st.usn?st.usn+' · ':''}${st.emotion} · approved ${st.approved} · grade ${st.grade}/20 · fees ${st.fees?'current':'behind'}</small>
       <small>${st.needs.map(needLabel).join(' · ')||'No urgent support'}</small></span>
       <span class="risk-chip">${st.risk}% risk</span>
     </button>`).join('');

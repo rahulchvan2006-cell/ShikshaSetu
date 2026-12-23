@@ -20,11 +20,13 @@
       <button type="button" class="role-tab" data-role="teacher">👩‍🏫 Teacher</button>
     </div>
     <form id="loginForm">
-      <label>Your name<input id="loginName" type="text" placeholder="e.g. Rahul" maxlength="30" required></label>
-      <label id="loginCodeWrap" hidden>Teacher code<input id="loginCode" type="text" placeholder="Any code for demo" maxlength="20"></label>
+      <label><span id="loginNameLabel">Name</span><input id="loginName" type="text" placeholder="e.g. Rahul" maxlength="30" required></label>
+      <label id="loginUsnWrap">USN<input id="loginUsn" type="text" placeholder="4VV24CI001" maxlength="14" style="text-transform:uppercase"></label>
+      <label>Password<input id="loginPassword" type="password" placeholder="Student: same as USN · Teacher: VVCE" maxlength="20" required></label>
+      <p class="login-error" id="loginError" hidden></p>
       <button class="reveal-btn" type="submit" id="loginBtn">Enter as Student →</button>
     </form>
-    <small class="login-note">Demo login — no password stored. Student and teacher share this browser, so teacher messages reach the student inbox.</small>
+    <small class="login-note">Student: Name + USN starting 4VV24CI + number, password = same USN. Teacher: username = your name, password = VVCE.</small>
   </div>
 </div>
 <header class="nav">

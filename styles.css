@@ -182,3 +182,5 @@ body.student .teacher-panel{display:none!important}
 #datasetTable th,#datasetTable td{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;white-space:nowrap}
 #datasetTable th{background:rgba(245,158,11,.14);color:#fcd34d}
 .dataset-note{margin-top:14px}
+
+.login-error{margin:0;padding:12px 14px;border-radius:12px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fda4af!important;font-weight:850}
