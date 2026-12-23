@@ -17,7 +17,7 @@ const SLIDERS=[
   ['Curricular units 1st sem (evaluations)','Evaluations attempted',0,24,1],
 ];
 const PERSONAS=['🌱 Steady Climber','🔥 Overloaded Achiever','🚨 Silent Disengaged'];
-let studentName='You', submitted=null, inputs=[...M.medians];
+let studentName='You', submitted=null, inputs=[...M.medians], requestedSupports=[];
 
 function syncOutputs(){}
 function revealAvatar(shuffleOnly=false){
@@ -36,7 +36,7 @@ function revealAvatar(shuffleOnly=false){
     inputs[F['Displaced']]=$('#inAway').checked?1:0;
     inputs[F['Curricular units 1st sem (without evaluations)']]=Math.max(0,+$('#inEnrolled').value-Math.min(+$('#inEnrolled').value,+$('#inEval').value));
     submitted=[...inputs];
-    $('#rescueLog').innerHTML='<p>No support applied yet.</p>';
+    $('#rescueLog').innerHTML='<p>No request sent yet. Clicking sends a request to your teacher — nothing changes until teacher approves.</p>';
   }
   window.__student={name:studentName,seed:Date.now()+Math.random(),face:randomFace()};
   $('#stageName').textContent=studentName+(userUsn?' · '+userUsn:'')+' · your avatar';
@@ -99,7 +99,7 @@ function predict(){
     : '<span class="need-chip ok">No urgent support</span> Keep going — light check-ins are enough.');
   if(submitted&&studentName&&studentName!=='You'){
     localStorage.setItem('shiksha_student',JSON.stringify({name:studentName,usn:userUsn,risk,
-      emotion:risk>=60?'Sad':risk>=35?'In strain':'Happy',needs:needs.map(n=>n.key),
+      emotion:risk>=60?'Sad':risk>=35?'In strain':'Happy',needs:needs.map(n=>n.key),requested:[...requestedSupports],
       approved:inputs[F['Curricular units 1st sem (approved)']],
       grade:inputs[F['Curricular units 1st sem (grade)']],
       fees:inputs[F['Tuition fees up to date']]===1,scholar:inputs[F['Scholarship holder']]===1,
@@ -109,28 +109,39 @@ function predict(){
 }
 function log(html){
   const el=$('#rescueLog');
-  if(el.textContent.includes('No support'))el.innerHTML='';
+  if(el.textContent.includes('No request'))el.innerHTML='';
   el.insertAdjacentHTML('beforeend',`<p>${html}</p>`);
 }
 $$('[data-action]').forEach(b=>b.addEventListener('click',()=>{
-  const before=predict();
-  if(b.dataset.action==='mentor'){
-    inputs[F['Curricular units 1st sem (approved)']]=Math.min(12,inputs[F['Curricular units 1st sem (approved)']]+3);
-    inputs[F['Curricular units 1st sem (grade)']]=Math.min(18,inputs[F['Curricular units 1st sem (grade)']]+3.5);
-    inputs[F['Curricular units 1st sem (evaluations)']]+=4;
-    inputs[F['Curricular units 1st sem (without evaluations)']]=0;
-    log('📞 Mentor call done. Study plan set.');
-  }else if(b.dataset.action==='fees'){
-    inputs[F['Tuition fees up to date']]=1;inputs[F['Debtor']]=0;
-    log('💸 Fee instalment approved. Pressure lifted.');
-  }else if(b.dataset.action==='scholarship'){
-    inputs[F['Scholarship holder']]=1;inputs[F['Tuition fees up to date']]=1;
-    log('🎓 Scholarship guidance given.');
-  }else{if(submitted)inputs=[...submitted];$('#rescueLog').innerHTML='<p>No support applied yet.</p>';syncOutputs();predict();toast('Reset to your info');return;}
-  syncOutputs();const after=predict();
-  log(`🛟 Risk ${before}% → <strong>${after}%</strong>. Early support works.`);
-  toast(`🛟 Support applied — risk ${before}% → ${after}%`);
-  if(after<60)confetti();
+  if(b.dataset.action==='reset'){
+    if(submitted)inputs=[...submitted];
+    requestedSupports=[];
+    $$('[data-action]').forEach(x=>x.classList.remove('requested'));
+    $('#rescueLog').innerHTML='<p>No request sent yet. Clicking sends a request to your teacher — nothing changes until teacher approves.</p>';
+    syncOutputs();predict();toast('Reset to your info');return;
+  }
+  const key=b.dataset.action;
+  const labels={mentor:'📞 Mentor call + study plan',fees:'💸 Fee instalment support',scholarship:'🎓 Scholarship guidance'};
+  if(requestedSupports.includes(key)){toast('Already requested — waiting for teacher ⏳');return;}
+  requestedSupports.push(key);
+  b.classList.add('requested');
+  b.textContent='⏳ Requested: '+labels[key].replace(/^[^ ]+ /,'');
+  // Save request for teacher (risk does NOT change)
+  try{
+    const cur=JSON.parse(localStorage.getItem('shiksha_student')||'{}');
+    cur.requested=requestedSupports;
+    localStorage.setItem('shiksha_student',JSON.stringify(cur));
+  }catch(e){}
+  log(`🙏 Request sent to teacher: <strong>${labels[key]}</strong>. Waiting for approval — risk unchanged until teacher guides you.`);
+  toast('🙏 Request sent — teacher will see what you want');
+  addRecord({student_name:studentName,subjects_approved:inputs[F['Curricular units 1st sem (approved)']],
+    semester_grade:inputs[F['Curricular units 1st sem (grade)']],
+    fees_up_to_date:inputs[F['Tuition fees up to date']]===1?'Yes':'No',
+    scholarship:inputs[F['Scholarship holder']]===1?'Yes':'No',
+    debtor:inputs[F['Debtor']]===1?'Yes':'No',
+    dropout_risk_pct:window.__risk,emotion:window.__risk>=60?'Sad':window.__risk>=35?'In strain':'Happy',
+    support_needed:labels[key],teacher_name:'',teacher_response:'Student requested — awaiting teacher',
+    response_channel:'Request',status:'Requested'});
 }));
 function confetti(){
   const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -213,7 +224,6 @@ $('#loginForm').addEventListener('submit',e=>{
   $('#loginScreen').classList.add('hidden');
   if(role==='student'){
     $('#inName').value=userName;
-    renderInbox();
     toast(`Welcome, ${userName} 🎓 Adjust your sliders and reveal your avatar`);
   }else{
     $('#teacherPanel').hidden=false;
@@ -258,7 +268,7 @@ function renderTeacherList(){
     <button type="button" class="teacher-student" data-i="${i}">
       <span><strong>${st.name}${st.live?' ⭐ just submitted':''}</strong>
       <small>${st.usn?st.usn+' · ':''}${st.emotion} · approved ${st.approved} · grade ${st.grade}/20 · fees ${st.fees?'current':'behind'}</small>
-      <small>${st.needs.map(needLabel).join(' · ')||'No urgent support'}</small></span>
+      <small>${st.needs.map(needLabel).join(' · ')||'No urgent support'}</small>${st.requested&&st.requested.length?`<small style="color:#fcd34d;font-weight:900">🙏 Requested: ${st.requested.map(needLabel).join(' · ')}</small>`:''}</span>
       <span class="risk-chip">${st.risk}% risk</span>
     </button>`).join('');
   $$('.teacher-student').forEach(b=>b.addEventListener('click',()=>{
@@ -266,8 +276,8 @@ function renderTeacherList(){
     $$('.teacher-student').forEach(x=>x.classList.toggle('active',x===b));
     $('#teacherStudentTitle').textContent=teacherSelected.name+' — '+teacherSelected.emotion;
     $('#teacherDetail').innerHTML=`<p><strong>${teacherSelected.risk}% dropout risk.</strong>
-      Support needed: ${teacherSelected.needs.map(k=>`<span class="need-chip">${needLabel(k)}</span>`).join('')||'<span class="need-chip ok">None urgent</span>'}</p>
-      <p class="note">Guide them below — the message goes straight to the student's inbox.</p>`;
+      Support needed: ${teacherSelected.needs.map(k=>`<span class="need-chip">${needLabel(k)}</span>`).join('')||'<span class="need-chip ok">None urgent</span>'}</p>${teacherSelected.requested&&teacherSelected.requested.length?`<p style="color:#fcd34d;font-weight:900">🙏 Student requested: ${teacherSelected.requested.map(needLabel).join(' · ')} — please approve and guide.</p>`:''}
+      <p class="note">Approve and guide below — response is recorded in the dataset, then send on WhatsApp.</p>`;
   }));
   if(list.length)$('.teacher-student').click();
 }
@@ -294,26 +304,18 @@ $$('[data-teacher]').forEach(b=>b.addEventListener('click',()=>{
     support_needed:st.needs.map(needLabel).join('; '),
     teacher_name:userName||'Teacher',
     teacher_response:{mentor:'Sent mentor call + study-hour schedule',fees:'Sent fee alternatives',scholarship:'Sent existing scholarships'}[b.dataset.teacher],
-    response_channel:'Inbox',status:'Guided'});
+    response_channel:'Teacher desk',status:'Guided'});
   const logEl=$('#teacherLog');
   if(logEl.textContent.includes('No guidance'))logEl.innerHTML='';
   logEl.insertAdjacentHTML('beforeend',`<p>✅ Sent to <strong>${st.name}</strong>: ${needLabel(b.dataset.teacher)}</p>`);
-  toast(`✅ Guidance sent to ${st.name}'s inbox`);
+  toast(`✅ Guidance recorded for ${st.name} — send on WhatsApp below`);
   confetti();
 }));
-// ---------- Student inbox ----------
-function renderInbox(){
-  const msgs=JSON.parse(localStorage.getItem('shiksha_messages')||'[]')
-    .filter(m=>m.to.toLowerCase()===(userName||studentName).toLowerCase());
-  $('#inboxList').innerHTML=msgs.length?msgs.slice().reverse().map(m=>
-    `<div class="inbox-msg"><strong>👩‍🏫 ${m.from}</strong> · ${m.at}\n${m.text}</div>`).join('')
-    :'<p class="note">No messages yet. When your teacher guides you, it appears here.</p>';
-}
 
 // ---------- New dataset: support_records ----------
 const RECORD_COLS=['record_id','student_name','submitted_at','subjects_approved','semester_grade','fees_up_to_date','scholarship','debtor','dropout_risk_pct','emotion','support_needed','teacher_name','teacher_response','response_channel','status'];
 const SEED_RECORDS=[
- {student_name:'Charvi',submitted_at:'2026-12-23 11:20',subjects_approved:4,semester_grade:15,fees_up_to_date:'No',scholarship:'No',debtor:'Yes',dropout_risk_pct:23,emotion:'Happy',support_needed:'Scholarship guidance',teacher_name:'Meena Mam',teacher_response:'Sent existing scholarships list',response_channel:'Inbox',status:'Guided'},
+ {student_name:'Charvi',submitted_at:'2026-12-23 11:20',subjects_approved:4,semester_grade:15,fees_up_to_date:'No',scholarship:'No',debtor:'Yes',dropout_risk_pct:23,emotion:'Happy',support_needed:'Scholarship guidance',teacher_name:'Meena Mam',teacher_response:'Sent existing scholarships list',response_channel:'Teacher desk',status:'Guided'},
  {student_name:'STU-3340',submitted_at:'2026-12-23 10:05',subjects_approved:0,semester_grade:0,fees_up_to_date:'No',scholarship:'No',debtor:'Yes',dropout_risk_pct:99,emotion:'Sad',support_needed:'Mentor call + study plan; Fee support',teacher_name:'',teacher_response:'Awaiting teacher',response_channel:'',status:'Pending'},
  {student_name:'STU-1876',submitted_at:'2026-12-23 10:20',subjects_approved:2,semester_grade:7,fees_up_to_date:'Yes',scholarship:'No',debtor:'No',dropout_risk_pct:71,emotion:'Sad',support_needed:'Mentor call + study plan; Scholarship guidance',teacher_name:'',teacher_response:'Awaiting teacher',response_channel:'',status:'Pending'},
  {student_name:'STU-0455',submitted_at:'2026-12-23 10:40',subjects_approved:6,semester_grade:14.5,fees_up_to_date:'Yes',scholarship:'Yes',debtor:'No',dropout_risk_pct:3,emotion:'Happy',support_needed:'None',teacher_name:'',teacher_response:'No action needed',response_channel:'',status:'Safe'},

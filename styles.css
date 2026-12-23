@@ -165,10 +165,6 @@ footer{padding:28px 5vw 42px;color:var(--muted);border-top:1px solid var(--line)
 .teacher-actions{display:flex;flex-direction:column;gap:10px;margin:16px 0}
 .need-chip{display:inline-block;padding:7px 11px;margin:4px 4px 4px 0;border-radius:999px;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.4);font-size:13px;font-weight:850}
 .need-chip.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4)}
-.inbox-list{display:grid;gap:14px}
-.inbox-msg{padding:20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);line-height:1.65;white-space:pre-line}
-.inbox-msg strong{color:#fbbf24}
-body.teacher .hero,body.teacher .studio,body.teacher .inbox{display:none}
 body.student .teacher-panel{display:none!important}
 
 .wa-label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:850;color:#cbd5e1}
@@ -184,3 +180,7 @@ body.student .teacher-panel{display:none!important}
 .dataset-note{margin-top:14px}
 
 .login-error{margin:0;padding:12px 14px;border-radius:12px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fda4af!important;font-weight:850}
+
+.action.requested{background:rgba(245,158,11,.22)!important;border:1px solid #f59e0b!important;color:#fcd34d!important}
+
+[hidden]{display:none!important}
