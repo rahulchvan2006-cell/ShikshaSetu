@@ -16,7 +16,9 @@ Select a student and their interactive 3D face, dropout risk and future respond 
 
 Other teams predict dropout. We built a **rescue simulator**:
 
-1. **Give your info** — name + subjects, grade, fees → a random custom 3D avatar is created and shows Happy / In strain / Sad
+1. **Login** — separate Student / Teacher login
+2. **Student** adjusts sliders → random custom 3D avatar shows Happy / In strain / Sad + support needed
+3. **Teacher** sees students needing support and guides them: mentor call with study-hour schedule, fee alternatives, existing scholarships — messages land in the student inbox
 2. Click **📞 Mentor call + study plan** → risk falls
 3. Click **💸 Fee support** → risk falls again, live in front of judges
 4. **Change the support. Watch the future change.**

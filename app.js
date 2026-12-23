@@ -19,24 +19,7 @@ const SLIDERS=[
 const PERSONAS=['🌱 Steady Climber','🔥 Overloaded Achiever','🚨 Silent Disengaged'];
 let studentName='You', submitted=null, inputs=[...M.medians];
 
-function buildSliders(){
-  $('#sliders').innerHTML=SLIDERS.map(([f,label,min,max,step])=>`
-    <div class="slider-row"><label>${label}<output id="out-${F[f]}"></output></label>
-    <input type="range" min="${min}" max="${max}" step="${step}" data-feature="${f}"></div>`).join('');
-  $$('#sliders input').forEach(el=>el.addEventListener('input',()=>{
-    inputs[F[el.dataset.feature]]=parseFloat(el.value);syncOutputs();predict();
-  }));
-}
-function syncOutputs(){
-  SLIDERS.forEach(([f])=>{
-    const el=document.querySelector(`input[data-feature="${f}"]`);
-    el.value=inputs[F[f]];
-    document.getElementById('out-'+F[f]).textContent=(+inputs[F[f]]).toFixed(f.includes('grade')?1:0);
-  });
-  $('#feesToggle').checked=inputs[F['Tuition fees up to date']]===1;
-  $('#scholarToggle').checked=inputs[F['Scholarship holder']]===1;
-  $('#debtorToggle').checked=inputs[F['Debtor']]===1;
-}
+function syncOutputs(){}
 function revealAvatar(shuffleOnly=false){
   if(!shuffleOnly){
     studentName=($('#inName').value||'You').trim()||'You';
@@ -101,6 +84,18 @@ function predict(){
   $('#drivers').innerHTML=drivers.map(d=>`<div class="driver"><span>${nice[d.f]||d.f}</span><b class="${d.v<0?'good':''}">${d.v>0?'▲ raises risk':'▼ protects'}</b></div>`).join('')
     ||'<div class="driver"><span>No strong risk signals</span><b class="good">▼ calm</b></div>';
   window.__risk=risk;
+  const needs=supportNeeds();
+  $('#supportNeeded').innerHTML='<strong>Support needed:</strong> '+(needs.length
+    ? needs.map(n=>`<span class="need-chip">${n.label}</span>`).join('')+'<br>Your teacher can see this and guide you.'
+    : '<span class="need-chip ok">No urgent support</span> Keep going — light check-ins are enough.');
+  if(submitted&&studentName&&studentName!=='You'){
+    localStorage.setItem('shiksha_student',JSON.stringify({name:studentName,risk,
+      emotion:risk>=60?'Sad':risk>=35?'In strain':'Happy',needs:needs.map(n=>n.key),
+      approved:inputs[F['Curricular units 1st sem (approved)']],
+      grade:inputs[F['Curricular units 1st sem (grade)']],
+      fees:inputs[F['Tuition fees up to date']]===1,scholar:inputs[F['Scholarship holder']]===1,
+      debtor:inputs[F['Debtor']]===1,inputs:[...inputs],at:Date.now()}));
+  }
   return risk;
 }
 function log(html){
@@ -108,8 +103,6 @@ function log(html){
   if(el.textContent.includes('No support'))el.innerHTML='';
   el.insertAdjacentHTML('beforeend',`<p>${html}</p>`);
 }
-[['#feesToggle','Tuition fees up to date'],['#scholarToggle','Scholarship holder'],['#debtorToggle','Debtor']]
-.forEach(([sel,f])=>$(sel).addEventListener('change',e=>{inputs[F[f]]=e.target.checked?1:0;predict();}));
 $$('[data-action]').forEach(b=>b.addEventListener('click',()=>{
   const before=predict();
   if(b.dataset.action==='mentor'){
@@ -160,6 +153,120 @@ $('#metrics').innerHTML=`
   <div><small>Student patterns</small><strong>3 personas · silhouette 0.36</strong></div>`;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1});
 $$('.section-title,.card,.persona,.trust-grid article').forEach(el=>{el.classList.add('reveal');io.observe(el);});
-buildSliders();
 window.__student={name:'You',seed:1,face:randomFace()};
 syncOutputs();predict();
+
+// ---------- Support recommendation ----------
+function supportNeeds(){
+  const needs=[];
+  const approved=inputs[F['Curricular units 1st sem (approved)']];
+  const grade=inputs[F['Curricular units 1st sem (grade)']];
+  if(approved<=3||grade<10)needs.push({key:'mentor',label:'📞 Mentor call + study plan'});
+  if(inputs[F['Tuition fees up to date']]!==1||inputs[F['Debtor']]===1)needs.push({key:'fees',label:'💸 Fee instalment support'});
+  if(inputs[F['Scholarship holder']]!==1)needs.push({key:'scholarship',label:'🎓 Scholarship guidance'});
+  return needs;
+}
+// ---------- Login: student / teacher ----------
+let role='student', userName='';
+$$('.role-tab').forEach(b=>b.addEventListener('click',()=>{
+  role=b.dataset.role;
+  $$('.role-tab').forEach(x=>x.classList.toggle('active',x===b));
+  $('#loginCodeWrap').hidden=role!=='teacher';
+  $('#loginBtn').textContent=role==='teacher'?'Enter as Teacher →':'Enter as Student →';
+}));
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  userName=($('#loginName').value||'').trim()||(role==='teacher'?'Teacher':'Student');
+  document.body.className=role;
+  $('#loginScreen').classList.add('hidden');
+  if(role==='student'){
+    $('#inName').value=userName;
+    renderInbox();
+    toast(`Welcome, ${userName} 🎓 Adjust your sliders and reveal your avatar`);
+  }else{
+    $('#teacherPanel').hidden=false;
+    renderTeacherList();
+    toast(`Welcome, ${userName} 👩‍🏫 Students needing support are listed below`);
+    document.getElementById('teacherPanel').scrollIntoView({behavior:'smooth'});
+  }
+});
+$('#switchUser').addEventListener('click',()=>{
+  document.body.className='';
+  $('#loginScreen').classList.remove('hidden');
+});
+// ---------- Teacher desk ----------
+const SCHOLARSHIPS=[
+  'National Scholarship Portal (NSP) — Post-Matric & merit schemes: scholarships.gov.in',
+  'AICTE Pragati (girls) & Saksham (divyang) — aicte-india.org',
+  'PM Vidyalaxmi / education loan support — check your bank + college office',
+  'State EBC / fee-reimbursement scheme — your state social welfare portal',
+  'Tata Trusts & private merit scholarships — apply with income + marks proof',
+];
+const FEE_ALTERNATIVES=[
+  'Split fees into 3 monthly instalments (college office approval)',
+  'Emergency student welfare fund — one-time bridge support',
+  'Campus part-time work: library / lab assistant hours',
+  'Fee-waiver request letter with income certificate',
+  'Education loan / PM Vidyalaxmi as last option, not first',
+];
+let teacherSelected=null;
+function teacherStudents(){
+  const list=[];
+  try{const cur=JSON.parse(localStorage.getItem('shiksha_student')||'null');
+    if(cur)list.push({...cur,id:cur.name,live:true});}catch(e){}
+  M.queue.slice(0,7).forEach(q=>list.push({id:q.id,name:q.id,risk:Math.min(99,q.risk),
+    emotion:q.risk>=60?'Sad':'In strain',approved:q.approved,grade:q.grade,fees:q.fees,
+    needs:[q.approved<=3?'mentor':null,!q.fees?'fees':null,'scholarship'].filter(Boolean)}));
+  return list;
+}
+function needLabel(k){return {mentor:'📞 Mentor + study plan',fees:'💸 Fee support',scholarship:'🎓 Scholarship'}[k]||k;}
+function renderTeacherList(){
+  const list=teacherStudents();
+  $('#teacherList').innerHTML=list.map((st,i)=>`
+    <button type="button" class="teacher-student" data-i="${i}">
+      <span><strong>${st.name}${st.live?' ⭐ just submitted':''}</strong>
+      <small>${st.emotion} · approved ${st.approved} · grade ${st.grade}/20 · fees ${st.fees?'current':'behind'}</small>
+      <small>${st.needs.map(needLabel).join(' · ')||'No urgent support'}</small></span>
+      <span class="risk-chip">${st.risk}% risk</span>
+    </button>`).join('');
+  $$('.teacher-student').forEach(b=>b.addEventListener('click',()=>{
+    teacherSelected=list[+b.dataset.i];
+    $$('.teacher-student').forEach(x=>x.classList.toggle('active',x===b));
+    $('#teacherStudentTitle').textContent=teacherSelected.name+' — '+teacherSelected.emotion;
+    $('#teacherDetail').innerHTML=`<p><strong>${teacherSelected.risk}% dropout risk.</strong>
+      Support needed: ${teacherSelected.needs.map(k=>`<span class="need-chip">${needLabel(k)}</span>`).join('')||'<span class="need-chip ok">None urgent</span>'}</p>
+      <p class="note">Guide them below — the message goes straight to the student's inbox.</p>`;
+  }));
+  if(list.length)$('.teacher-student').click();
+}
+function sendMessage(to,text){
+  const msgs=JSON.parse(localStorage.getItem('shiksha_messages')||'[]');
+  msgs.push({to,from:userName||'Teacher',text,at:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem('shiksha_messages',JSON.stringify(msgs));
+}
+$$('[data-teacher]').forEach(b=>b.addEventListener('click',()=>{
+  if(!teacherSelected){toast('Select a student first');return;}
+  const st=teacherSelected;let text='';
+  if(b.dataset.teacher==='mentor'){
+    const weak=Math.max(1,6-(st.approved||0));
+    text=`Hi ${st.name}, I noticed you may need support — let's talk. 📞 Mentor call tomorrow 4:00 PM.\nYour study-hour schedule:\n• Mon–Fri 6–7 PM: weakest subject (${weak} topics to recover)\n• Mon–Fri 7–8 PM: current subjects + assignments\n• Sat 10 AM–12 PM: revision + previous papers\n• Sun: rest + 30 min plan for the week\nReply here if any hour clashes with your classes.`;
+  }else if(b.dataset.teacher==='fees'){
+    text=`Hi ${st.name}, fee pressure should not stop your studies. Alternatives we can arrange:\n`+FEE_ALTERNATIVES.map((a,i)=>`${i+1}. ${a}`).join('\n')+`\nCome to my cabin tomorrow — we will pick the best one together.`;
+  }else{
+    text=`Hi ${st.name}, these existing scholarships may fit you:\n`+SCHOLARSHIPS.map((a,i)=>`${i+1}. ${a}`).join('\n')+`\nBring income certificate + last marks card; I will help you apply before deadlines.`;
+  }
+  sendMessage(st.name,text);
+  const logEl=$('#teacherLog');
+  if(logEl.textContent.includes('No guidance'))logEl.innerHTML='';
+  logEl.insertAdjacentHTML('beforeend',`<p>✅ Sent to <strong>${st.name}</strong>: ${needLabel(b.dataset.teacher)}</p>`);
+  toast(`✅ Guidance sent to ${st.name}'s inbox`);
+  confetti();
+}));
+// ---------- Student inbox ----------
+function renderInbox(){
+  const msgs=JSON.parse(localStorage.getItem('shiksha_messages')||'[]')
+    .filter(m=>m.to.toLowerCase()===(userName||studentName).toLowerCase());
+  $('#inboxList').innerHTML=msgs.length?msgs.slice().reverse().map(m=>
+    `<div class="inbox-msg"><strong>👩‍🏫 ${m.from}</strong> · ${m.at}\n${m.text}</div>`).join('')
+    :'<p class="note">No messages yet. When your teacher guides you, it appears here.</p>';
+}

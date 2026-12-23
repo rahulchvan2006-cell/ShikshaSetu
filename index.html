@@ -10,10 +10,27 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%230b1220'/%3E%3Ccircle cx='50' cy='42' r='20' fill='%23fbbf24'/%3E%3Cpath d='M18 84 Q50 52 82 84' stroke='%2322d3ee' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 </head>
 <body>
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="logo login-logo"><span class="logo-mark">S</span> Shiksha<em>Setu</em></div>
+    <h2>Who is logging in?</h2>
+    <p>Students reveal their avatar and emotion. Teachers see who needs support and guide them.</p>
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" data-role="student">🎓 Student</button>
+      <button type="button" class="role-tab" data-role="teacher">👩‍🏫 Teacher</button>
+    </div>
+    <form id="loginForm">
+      <label>Your name<input id="loginName" type="text" placeholder="e.g. Rahul" maxlength="30" required></label>
+      <label id="loginCodeWrap" hidden>Teacher code<input id="loginCode" type="text" placeholder="Any code for demo" maxlength="20"></label>
+      <button class="reveal-btn" type="submit" id="loginBtn">Enter as Student →</button>
+    </form>
+    <small class="login-note">Demo login — no password stored. Student and teacher share this browser, so teacher messages reach the student inbox.</small>
+  </div>
+</div>
 <header class="nav">
   <a class="logo" href="#top"><span class="logo-mark">S</span> Shiksha<em>Setu</em></a>
   <nav><a href="#studio">Studio</a><a href="#dashboard">Dashboard</a><a href="#insights">Insights</a><a href="#queue">Queue</a><a href="#trust">Trust</a></nav>
-  <span class="pill"><i></i> Live models</span>
+  <span class="pill"><i></i> Live models</span><button class="switch-btn" id="switchUser" type="button">Switch user</button>
 </header>
 
 <main id="top">
@@ -53,20 +70,10 @@
   </section>
 
   <section class="studio" id="studio">
-    <div class="section-title"><p class="kicker">SUPPORT STUDIO</p><h2>Three steps. One rescued future.</h2></div>
-    <div class="deck">
-      <article class="card">
-        <div class="card-head"><span class="step">1</span><h3>Student signals</h3></div>
-        <div id="sliders"></div>
-        <div class="toggles">
-          <label><input type="checkbox" id="feesToggle"> Fees up to date</label>
-          <label><input type="checkbox" id="scholarToggle"> Scholarship</label>
-          <label><input type="checkbox" id="debtorToggle"> Has debt</label>
-        </div>
-      </article>
-
+    <div class="section-title"><p class="kicker">SUPPORT STUDIO</p><h2>Prediction. Support. Rescued future.</h2></div>
+    <div class="deck deck-two">
       <article class="card prediction">
-        <div class="card-head"><span class="step">2</span><h3>Prediction</h3></div>
+        <div class="card-head"><span class="step">1</span><h3>Prediction</h3></div>
         <div class="risk-wrap">
           <div class="risk-ring" id="riskRing"><div><strong id="riskPct">–</strong><small>dropout risk</small></div></div>
           <div>
@@ -82,10 +89,11 @@
         </div>
         <h5>Main signals</h5>
         <div id="drivers" class="drivers"></div>
+        <div class="support-needed" id="supportNeeded"></div>
       </article>
 
       <article class="card">
-        <div class="card-head"><span class="step">3</span><h3>Apply support</h3></div>
+        <div class="card-head"><span class="step">2</span><h3>Apply support</h3></div>
         <div class="actions">
           <button class="action primary" data-action="mentor" type="button">📞 Mentor call + study plan</button>
           <button class="action" data-action="fees" type="button">💸 Fee instalment support</button>
@@ -96,6 +104,27 @@
         <p class="note">Human review required. This tool supports students — it never labels or penalises them.</p>
       </article>
     </div>
+  </section>
+
+  <section class="teacher-panel" id="teacherPanel" hidden>
+    <div class="section-title"><p class="kicker">TEACHER DESK</p><h2>Who needs support today?</h2></div>
+    <div class="teacher-grid">
+      <article class="card"><div class="card-head"><h3>Students needing support</h3></div><div id="teacherList"></div></article>
+      <article class="card"><div class="card-head"><h3 id="teacherStudentTitle">Select a student</h3></div>
+        <div id="teacherDetail"><p class="note">Pick a student to see the support they need and guide them.</p></div>
+        <div class="teacher-actions">
+          <button class="action primary" data-teacher="mentor" type="button">📞 Call + send study-hour schedule</button>
+          <button class="action" data-teacher="fees" type="button">💸 Send fee alternatives</button>
+          <button class="action" data-teacher="scholarship" type="button">🎓 Send existing scholarships</button>
+        </div>
+        <div class="log" id="teacherLog"><p>No guidance sent yet.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="inbox" id="inbox">
+    <div class="section-title"><p class="kicker">MY INBOX</p><h2>Guidance from your teacher.</h2></div>
+    <div id="inboxList" class="inbox-list"><p class="note">No messages yet. When your teacher guides you, it appears here.</p></div>
   </section>
 
   <section class="dashboard" id="dashboard">

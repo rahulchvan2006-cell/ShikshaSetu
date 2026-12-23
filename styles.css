@@ -140,3 +140,33 @@ footer{padding:28px 5vw 42px;color:var(--muted);border-top:1px solid var(--line)
 .info-form label.adjust{position:relative;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045)}
 .info-form label.adjust output{position:absolute;right:15px;top:12px;color:#fbbf24;font-size:15px;font-weight:900}
 .info-form input[type=range]{width:100%;accent-color:#f59e0b;height:28px;cursor:pointer;margin-top:6px}
+.deck-two{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.deck-two{grid-template-columns:1fr}}
+.switch-btn{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e2e8f0;font:inherit;font-weight:850;cursor:pointer}
+.login-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 600px at 20% 0%,rgba(245,158,11,.28),transparent),radial-gradient(900px 700px at 90% 100%,rgba(34,211,238,.25),transparent),#070d18}
+.login-screen.hidden{display:none}
+.login-card{width:min(480px,100%);padding:36px;border-radius:32px;background:rgba(13,22,38,.94);border:1px solid var(--line);box-shadow:0 40px 110px rgba(0,0,0,.55)}
+.login-logo{font-size:26px;margin-bottom:18px}
+.login-card h2{font-size:34px;margin:0 0 8px}
+.login-card p{color:var(--muted);line-height:1.55}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+.role-tab{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#e2e8f0;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.role-tab.active{background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;border-color:transparent}
+#loginForm{display:flex;flex-direction:column;gap:14px}
+#loginForm label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:850;color:#cbd5e1}
+#loginForm input{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700;outline:none}
+.login-note{display:block;margin-top:16px;color:var(--muted);line-height:1.5}
+.support-needed{margin-top:16px;padding:16px;border-radius:16px;background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(244,63,94,.14));border:1px solid rgba(245,158,11,.35);line-height:1.55}
+.teacher-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+@media(max-width:900px){.teacher-grid{grid-template-columns:1fr}}
+.teacher-student{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;padding:15px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.045);color:#e2e8f0;font:inherit;cursor:pointer}
+.teacher-student.active{border-color:#f59e0b;background:rgba(245,158,11,.12)}
+.teacher-student small{display:block;color:var(--muted);margin-top:3px}
+.teacher-actions{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.need-chip{display:inline-block;padding:7px 11px;margin:4px 4px 4px 0;border-radius:999px;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.4);font-size:13px;font-weight:850}
+.need-chip.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4)}
+.inbox-list{display:grid;gap:14px}
+.inbox-msg{padding:20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);line-height:1.65;white-space:pre-line}
+.inbox-msg strong{color:#fbbf24}
+body.teacher .hero,body.teacher .studio,body.teacher .inbox{display:none}
+body.student .teacher-panel{display:none!important}
