@@ -136,23 +136,23 @@ picture(s,"rescue.png",0.65,2.25,8.35,4.39)
 bullets(s,9.35,2.45,3.35,4.2,["▸ Real models in browser","▸ What-if sliders","▸ Intervention buttons","▸ Risk + grade + persona update together"],17)
 notes(s,"Click Mentor call, then Fee support. Narrate the fall in risk.")
 
-# 5 Member1+2
-s=new_slide("MEMBERS 1 + 2","Predict grade. Catch dropout.","Compared models honestly; dropout recall beats raw accuracy.")
-card(s,0.65,2.5,5.9,3.3,"Member 1 · Regression","Next-semester grade prediction\nRidge R² 0.737 · MAE 1.54\nRandom Forest R² 0.741",TEAL,24,18)
-card(s,6.8,2.5,5.9,3.3,"Member 2 · Classification","Dropout / Enrolled / Graduate\nBest dropout recall 71.5% · F1 0.726\nNo 2nd-semester leakage",ORANGE,24,18)
-notes(s,"Each member explains own model, metric, limitation.")
+# 5 Models
+s=new_slide("MODELS","Predict grade. Catch dropout.","Compared models honestly; dropout recall beats raw accuracy.")
+card(s,0.65,2.5,5.9,3.3,"Regression","Next-semester grade prediction\nRidge R² 0.737 · MAE 1.54\nRandom Forest R² 0.741",TEAL,24,18)
+card(s,6.8,2.5,5.9,3.3,"Classification","Dropout / Enrolled / Graduate\nBest dropout recall 71.5% · F1 0.726\nNo 2nd-semester leakage",ORANGE,24,18)
+notes(s,"Explain each model, metric and limitation.")
 
 # 6 Personas
-s=new_slide("MEMBER 3 · CLUSTERING","Three personas. One emergency.","K-Means k=3, silhouette 0.356.")
+s=new_slide("CLUSTERING","Three personas. One emergency.","K-Means k=3, silhouette 0.356.")
 picture(s,"personas.png",0.65,2.25,8.35,4.39)
 bullets(s,9.35,2.45,3.35,4.4,["▸ Steady Climbers 57% graduate","▸ Overloaded Achievers 63%","▸ Silent Disengaged 80% dropout","▸ Patterns, not identities"],17)
 notes(s,"Silent Disengaged is the insight judges remember.")
 
 # 7 Queue
-s=new_slide("MEMBER 4 · DASHBOARD","Who needs a human first?","Integrated dashboard: mentor queue, KPIs, CSV export, offline demo.")
+s=new_slide("3D DASHBOARD","Who needs a human first?","Integrated dashboard: mentor queue, KPIs, CSV export, offline demo.")
 picture(s,"queue.png",0.65,2.25,8.35,4.39)
 bullets(s,9.35,2.45,3.35,4.4,["▸ 890 high-risk flagged","▸ 506 watch zone","▸ Anonymised IDs","▸ Export for mentors"],17)
-notes(s,"Member 4 explains integration contract: coefficients exported to browser.")
+notes(s,"Explain integration: model coefficients exported to browser.")
 
 # 8 Ethics
 s=new_slide("ETHICS SHIELD","Support, not surveillance","10 marks taken seriously — by design, not disclaimer.")
@@ -163,16 +163,16 @@ card(s,9.86,2.5,2.88,3.1,"🔒 Anonymised","Public UCI data, masked IDs, limitat
 notes(s,"State limits: single institution, local validation, simulator effects modelled not measured.")
 
 # 9 Team
-s=new_slide("TEAMWORK","Four members. Four evidences.","Each component independent, integrated into one bridge.")
-bullets(s,0.85,2.5,11.8,4.2,["Member 1 — Regression notebook, model, metrics","Member 2 — Classification notebook, confusion matrix, recall/F1","Member 3 — Clustering notebook, silhouette, personas","Member 4 — Dashboard integration, export, demo"],22,WHITE,14)
-notes(s,"Add names. Every member must explain own code if asked.")
+s=new_slide("TEAMWORK","One team. One bridge.","Regression, classification, clustering and a Three.js 3D dashboard, integrated.")
+bullets(s,0.85,2.5,11.8,4.2,["Regression — next-semester grade, R² 0.74","Classification — dropout recall 71.5%, no leakage","Clustering — 3 personas, Silent Disengaged 80% dropout","Three.js — 3D student face + 3D cohort dashboard"],22,WHITE,14)
+notes(s,"Add team names. Be ready to explain the combined ML pipeline.")
 
 # 10 Close
 s=new_slide()
 text(s,0.65,0.8,12.0,0.4,"SHIKSHASETU",15,True,TEAL)
 text(s,0.65,1.35,12.0,1.9,"Every dropout was once\na student nobody called.",46,True,WHITE)
 text(s,0.65,3.75,11.5,0.9,"ShikshaSetu makes the call happen in time.",22,False,MUTED)
-card(s,0.65,4.9,12.0,1.5,"Team","Add your 4 team names + member roles here",ORANGE,20,18)
+card(s,0.65,4.9,12.0,1.5,"Team","Add your team names here",ORANGE,20,18)
 notes(s,"Close on line. Invite questions.")
 
 OUT.parent.mkdir(parents=True,exist_ok=True)

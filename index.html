@@ -12,7 +12,7 @@
 <body>
 <header class="nav">
   <a class="logo" href="#top"><span class="logo-mark">S</span> Shiksha<em>Setu</em></a>
-  <nav><a href="#studio">Studio</a><a href="#insights">Insights</a><a href="#queue">Queue</a><a href="#trust">Trust</a></nav>
+  <nav><a href="#studio">Studio</a><a href="#dashboard">Dashboard</a><a href="#insights">Insights</a><a href="#queue">Queue</a><a href="#trust">Trust</a></nav>
   <span class="pill"><i></i> Live models</span>
 </header>
 
@@ -82,6 +82,27 @@
     </div>
   </section>
 
+  <section class="dashboard" id="dashboard">
+    <div class="section-title"><p class="kicker">3D DASHBOARD · THREE.JS</p><h2>The whole cohort, in 3D.</h2></div>
+    <div class="dash-card">
+      <canvas id="dashboard3d" aria-label="Interactive Three.js 3D dashboard with cohort bars, persona orbs and risk towers"></canvas>
+      <div class="dash-legend">
+        <span><i style="background:#34d399"></i>Graduate 2,209</span>
+        <span><i style="background:#fb7185"></i>Dropout 1,421</span>
+        <span><i style="background:#fbbf24"></i>Enrolled 794</span>
+        <span><i style="background:#e11d48"></i>High risk 890</span>
+        <span><i style="background:#22d3ee"></i>Safe 3,028</span>
+        <span class="dash-hint">Drag to orbit · orbs = personas · towers = mentor queue</span>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <article><small>Cohort</small><strong>4,424</strong><span>students</span></article>
+      <article><small>High risk</small><strong class="red-text">890</strong><span>mentor outreach</span></article>
+      <article><small>Watch zone</small><strong class="amber-text">506</strong><span>check in this week</span></article>
+      <article><small>Avg predicted grade</small><strong>10.5 / 20</strong><span>next semester</span></article>
+    </div>
+  </section>
+
   <section class="insights" id="insights">
     <div class="section-title"><p class="kicker">INSIGHTS</p><h2>Patterns the data revealed</h2></div>
     <div class="persona-grid">
@@ -117,5 +138,6 @@
 <script src="assets/models.js"></script>
 <script src="app.js"></script>
 <script type="module" src="scene3d.js"></script>
+<script type="module" src="dashboard3d.js"></script>
 </body>
 </html>

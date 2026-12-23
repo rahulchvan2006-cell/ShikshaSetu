@@ -11,14 +11,14 @@
 | 1:10 | Mentor Queue | “890 students flagged early, ranked for human outreach. Support first, judgement never.” |
 | 1:25 | Ethics / close | “No gender, no nationality, no leakage, human decides. Every dropout was once a student nobody called. ShikshaSetu makes the call happen in time.” |
 
-## Who says what (Teamwork & Individual Contribution — 10 marks)
+## What to explain
 
-- **Member 1:** “I predict next-semester grade. Ridge vs Random Forest vs Gradient Boosting — R² 0.74, MAE 1.54.”
-- **Member 2:** “I classify Dropout/Enrolled/Graduate with only semester-1 data, no leakage. Dropout recall 71.5% — catching students beats accuracy.”
-- **Member 3:** “I cluster personas. k=3 by silhouette. Silent Disengaged: 80% dropout.”
-- **Member 4:** “I integrated all three into Rescue Radar — live what-if, mentor queue, offline demo.”
+- **Component:** “I predict next-semester grade. Ridge vs Random Forest vs Gradient Boosting — R² 0.74, MAE 1.54.”
+- **Component:** “I classify Dropout/Enrolled/Graduate with only semester-1 data, no leakage. Dropout recall 71.5% — catching students beats accuracy.”
+- **Component:** “I cluster personas. k=3 by silhouette. Silent Disengaged: 80% dropout.”
+- **Component:** “I integrated all three into Rescue Radar — live what-if, mentor queue, offline demo.”
 
-Each member: open your notebook/script if asked. Know your metric and one limitation.
+Know each metric and one limitation. ML code is one combined file: ml/train_models.py.
 
 ## Judge Q&A (Analysis + Q&A 10 · Innovation 10 · Ethics 10)
 
@@ -34,7 +34,7 @@ Each member: open your notebook/script if asked. Know your metric and one limita
 ## Rules compliance checklist
 
 - [x] Assigned statement #6 ShikshaSetu only
-- [x] 4 members, identifiable components + notebooks/scripts
+- [x] Regression, classification, clustering + Three.js dashboard
 - [x] Regression, classification, clustering, integrated dashboard
 - [x] Public anonymised dataset, licence cited
 - [x] No diagnosis/certification/guarantee claims

@@ -29,12 +29,12 @@ Dataset: [UCI Predict Students' Dropout and Academic Success](https://archive.ic
 
 **Early-warning design:** only enrolment + semester-1 features. Second-semester columns excluded to prevent leakage — we predict early enough to act. Sensitive attributes (gender, nationality, parents' occupation/qualification) excluded for fairness.
 
-| Member | Component | Best result |
-|---|---|---|
-| 1 | Regression — predict next-semester grade | Ridge R² **0.737**, MAE 1.54 (RF 0.741) |
-| 2 | Classification — Dropout/Enrolled/Graduate | Dropout recall **71.5%**, F1 0.726 |
-| 3 | Clustering — student personas | k=3, silhouette 0.356; Silent Disengaged cluster **80% dropout** |
-| 4 | Dashboard — Rescue Radar integration | Live what-if + mentor queue + CSV export |
+| Component | Best result |
+|---|---|
+| Regression — predict next-semester grade | Ridge R² **0.737**, MAE 1.54 |
+| Classification — Dropout/Enrolled/Graduate | Dropout recall **71.5%**, F1 0.726 |
+| Clustering — student personas | k=3, silhouette 0.356; Silent Disengaged **80% dropout** |
+| Three.js 3D dashboard | Interactive student face + cohort dashboard + mentor queue |
 
 ## Personas discovered
 
@@ -61,24 +61,18 @@ Retrain models:
 
 ```bash
 pip install pandas scikit-learn joblib
-python member1_regression/train_regression.py
-python member2_classification/train_classifier.py
-python member3_clustering/train_clustering.py
-python member4_dashboard/export_models.py
+python ml/train_models.py
 ```
 
-## Structure (4-member rule)
+## Structure
 
 ```
-member1_regression/     notebook + script + saved model
-member2_classification/ notebook + script + saved model
-member3_clustering/     notebook + script + saved model
-member4_dashboard/      integration + model export
-index.html / app.js     Rescue Radar dashboard (offline)
-models/                 joblib artifacts + metrics JSON
-presentation/           PPTX + PDF with speaker notes
-docs/                   demo script + judge Q&A
-```
+index.html / app.js / styles.css   website
+scene3d.js                         Three.js 3D student face
+dashboard3d.js                     Three.js 3D cohort dashboard
+ml/train_models.py                 single combined ML pipeline
+assets/models.js                   trained model coefficients for browser
+data/ models/ presentation/ docs/
 
 ## Ethics
 
@@ -89,7 +83,7 @@ docs/                   demo script + judge Q&A
 
 ## Team
 
-_Add 4 names + member roles here._
+_Add team names here._
 
 ## Licence
 
