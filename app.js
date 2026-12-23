@@ -63,6 +63,11 @@ function revealAvatar(shuffleOnly=false){
   toast(`${studentName}, your avatar says: ${emotion} (${risk}% risk)`);
   confetti();
 }
+['inApproved','inGrade','inEnrolled','inEval','inAge','inAdmission'].forEach(id=>{
+  const el=document.getElementById(id),out=document.getElementById('out-'+id);
+  const sync=()=>out.textContent=el.value;
+  el.addEventListener('input',sync);sync();
+});
 $('#infoForm').addEventListener('submit',e=>{e.preventDefault();revealAvatar(false);
   document.querySelector('.stage-card').scrollIntoView({behavior:'smooth',block:'center'});});
 $('#shuffleBtn').addEventListener('click',()=>revealAvatar(true));

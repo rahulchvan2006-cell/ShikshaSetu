@@ -136,3 +136,7 @@ footer{padding:28px 5vw 42px;color:var(--muted);border-top:1px solid var(--line)
 .reveal-btn:hover{transform:translateY(-2px)}
 .shuffle-btn{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#e2e8f0;font:inherit;font-weight:850;cursor:pointer}
 @media(max-width:560px){.info-form{grid-template-columns:1fr}}
+
+.info-form label.adjust{position:relative;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.045)}
+.info-form label.adjust output{position:absolute;right:15px;top:12px;color:#fbbf24;font-size:15px;font-weight:900}
+.info-form input[type=range]{width:100%;accent-color:#f59e0b;height:28px;cursor:pointer;margin-top:6px}
